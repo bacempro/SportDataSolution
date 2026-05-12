@@ -1,0 +1,89 @@
+# ============================================================
+# SportDataSolution/.gitignore
+# Scoped to SportDataSolution/ only.
+# ============================================================
+
+# --------------------------------------------------
+# SENSITIVE: HR & sport raw data — NEVER commit
+# --------------------------------------------------
+raw_data/
+
+# --------------------------------------------------
+# Secrets — NEVER commit
+# --------------------------------------------------
+.env
+*.env
+!.env.example
+
+# --------------------------------------------------
+# Delta Lake outputs
+# --------------------------------------------------
+delta_lake/
+*.parquet
+_delta_log/
+
+# --------------------------------------------------
+# Python artifacts
+# --------------------------------------------------
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# --------------------------------------------------
+# Virtual environments
+# --------------------------------------------------
+.venv/
+venv/
+env/
+
+# --------------------------------------------------
+# Jupyter
+# --------------------------------------------------
+.ipynb_checkpoints/
+
+# --------------------------------------------------
+# dbt generated artifacts
+# --------------------------------------------------
+dbt/target/
+dbt/dbt_packages/
+dbt/logs/
+
+# --------------------------------------------------
+# Great Expectations generated artifacts
+# --------------------------------------------------
+tests/great_expectations/uncommitted/
+tests/great_expectations/validations/
+tests/great_expectations/data_docs/
+
+# --------------------------------------------------
+# Airflow local state
+# --------------------------------------------------
+logs/
+airflow.db
+airflow.cfg
+
+# --------------------------------------------------
+# Docker volume data (if mapped to host)
+# --------------------------------------------------
+postgres_data/
+redpanda_data/
+
+# --------------------------------------------------
+# OS / editor noise
+# --------------------------------------------------
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo

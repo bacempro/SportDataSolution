@@ -1,0 +1,27 @@
+# ============================================================
+# Projet 12 — POC Avantages Sportifs
+# config/benefit_params.yml — Benefit computation parameters
+# All parameters are config-driven. Full recomputation is
+# triggered by changing values here and re-running Step 7.
+# NEVER hardcode these values in scripts.
+# ============================================================
+
+prime_sportive:
+  # Percentage of gross salary awarded as sport prime
+  # Applies to employees whose commute_valid = TRUE
+  rate: 0.05
+
+wellness_days:
+  # Minimum number of validated activities per calendar year
+  # to be eligible for 5 additional wellness days
+  activity_threshold: 15
+  days_awarded: 5
+
+commute_validation:
+  # Maximum distances (km) per commute mode for eligibility
+  # Employees beyond these thresholds are flagged, not rejected
+  walk_run_max_km: 15
+  bike_scooter_max_km: 25
+
+  # Company office address used as Distance Matrix destination
+  company_address: "1362 Av. des Platanes, 34970 Lattes, France"

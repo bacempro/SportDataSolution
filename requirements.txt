@@ -1,0 +1,42 @@
+# ============================================================
+# Projet 12 — POC Avantages Sportifs
+# requirements.txt — Python dependencies
+# Grows step by step. Pin versions before production use.
+# ============================================================
+
+# --------------------------------------------------
+# Step 2 — Ingestion & commute validation
+# --------------------------------------------------
+openpyxl          # Read .xlsx files
+pandas            # DataFrame manipulation
+psycopg2-binary   # PostgreSQL connector
+googlemaps        # Google Maps Distance Matrix API
+
+# --------------------------------------------------
+# Step 3 — Data generation
+# --------------------------------------------------
+faker             # Realistic fake data (names, dates, etc.)
+
+# --------------------------------------------------
+# Step 4 — Data quality
+# --------------------------------------------------
+great-expectations
+
+# --------------------------------------------------
+# Step 5/6 — Kafka producer & Slack consumer
+# --------------------------------------------------
+kafka-python      # Kafka client (compatible with Redpanda)
+slack-sdk         # Slack bot API
+
+# --------------------------------------------------
+# Step 7 — Spark ETL (installed in Spark container, not here)
+# Listed for reference only — PySpark is installed in docker/airflow/Dockerfile
+# --------------------------------------------------
+# pyspark==3.5.0
+# delta-spark==3.1.0
+
+# --------------------------------------------------
+# Utilities
+# --------------------------------------------------
+python-dotenv     # Load .env variables
+pyyaml            # Read config/benefit_params.yml
