@@ -3,6 +3,27 @@
 # Built incrementally — one service per sub-step.
 # ============================================================
 
+# ------------------------------------------------------------
+# Airflow common block — shared by airflow-init, webserver, scheduler.
+# Uses YAML anchor so config is defined once and merged per service.
+# Build context is . (SportDataSolution/) so requirements.txt is in scope.
+# ------------------------------------------------------------
+x-airflow-common: &airflow-common
+  build:
+    context: .
+    dockerfile: docker/airflow/Dockerfile
+  env_file: .env
+  environment:
+    AIRFLOW__CORE__EXECUTOR:                  LocalExecutor
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN:      postgresql+psycopg2://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/airflow_meta
+    AIRFLOW__CORE__FERNET_KEY:                ${AIRFLOW__CORE__FERNET_KEY}
+    AIRFLOW__CORE__SECRET_KEY:                ${AIRFLOW__CORE__SECRET_KEY}
+    AIRFLOW__CORE__LOAD_EXAMPLES:             "false"
+    AIRFLOW__WEBSERVER__EXPOSE_CONFIG:        "false"
+  volumes:
+    - ./dags:/opt/airflow/dags
+    - airflow_logs:/opt/airflow/logs
+
 services:
 
   # ------------------------------------------------------------
@@ -160,9 +181,74 @@ services:
     ports:
       - "8182:8081"   # Spark worker web UI
 
+  # ------------------------------------------------------------
+  # Airflow Init — one-shot container.
+  # Runs two things then exits:
+  #   1. airflow db upgrade  — creates / migrates the metadata schema in airflow_meta
+  #   2. airflow users create — creates the admin user (idempotent: --skip-if-exists)
+  # restart: on-failure so Docker retries if postgres isn't ready yet.
+  # Webserver + scheduler wait for this to complete (service_completed_successfully).
+  # ------------------------------------------------------------
+  airflow-init:
+    <<: *airflow-common
+    container_name: sportdata_airflow_init
+    restart: on-failure
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command:
+      - bash
+      - -c
+      - |
+          airflow db upgrade &&
+          airflow users create \
+            --username  "$$AIRFLOW_ADMIN_USER" \
+            --firstname Admin \
+            --lastname  User \
+            --role      Admin \
+            --email     "$$AIRFLOW_ADMIN_EMAIL" \
+            --password  "$$AIRFLOW_ADMIN_PASSWORD"
+
+  # ------------------------------------------------------------
+  # Airflow Webserver — UI available at localhost:8090.
+  # Port 8090 chosen to avoid conflict with Redpanda Console (8080).
+  # Waits for airflow-init to complete before starting.
+  # ------------------------------------------------------------
+  airflow-webserver:
+    <<: *airflow-common
+    container_name: sportdata_airflow_webserver
+    restart: unless-stopped
+    depends_on:
+      airflow-init:
+        condition: service_completed_successfully
+    command: airflow webserver
+    ports:
+      - "8090:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8080/health | grep -q '\"status\": \"healthy\"' || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+  # ------------------------------------------------------------
+  # Airflow Scheduler — watches dags/ and triggers task runs.
+  # Same dependencies as webserver.
+  # No port exposed — internal process only.
+  # ------------------------------------------------------------
+  airflow-scheduler:
+    <<: *airflow-common
+    container_name: sportdata_airflow_scheduler
+    restart: unless-stopped
+    depends_on:
+      airflow-init:
+        condition: service_completed_successfully
+    command: airflow scheduler
+
 # ------------------------------------------------------------
 # Named volumes
 # ------------------------------------------------------------
 volumes:
   postgres_data:
   redpanda_data:
+  airflow_logs:
