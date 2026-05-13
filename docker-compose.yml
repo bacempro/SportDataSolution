@@ -103,6 +103,63 @@ services:
     ports:
       - "8080:8080"
 
+  # ------------------------------------------------------------
+  # Spark Master — apache/spark:3.5.1
+  # Web UI : localhost:8181  (mapped from container port 8080)
+  # Cluster: localhost:7077  (spark-submit + workers connect here)
+  # Delta Lake extensions + custom JARs loaded via spark-defaults.conf.
+  # JARs in spark/jars/ mounted read-only — no rebuild needed when
+  # you add or update a JAR.
+  # ------------------------------------------------------------
+  spark-master:
+    image: apache/spark:3.5.1
+    container_name: sportdata_spark_master
+    restart: unless-stopped
+    command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.master.Master"]
+    environment:
+      - SPARK_MASTER_HOST=spark-master
+      - SPARK_MASTER_PORT=7077
+      - SPARK_MASTER_WEBUI_PORT=8080
+      - SPARK_NO_DAEMONIZE=true
+    volumes:
+      - ./spark/jars:/opt/spark/custom-jars:ro
+      - ./docker/spark/spark-defaults.conf:/opt/spark/conf/spark-defaults.conf:ro
+    ports:
+      - "8181:8080"   # Spark master web UI
+      - "7077:7077"   # Cluster / spark-submit port
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8080/ > /dev/null || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+  # ------------------------------------------------------------
+  # Spark Worker — apache/spark:3.5.1
+  # 1 worker, 2 cores, 1 GB RAM — adjust to your machine.
+  # Registers with master via internal Docker network (port 7077).
+  # Worker UI: localhost:8182 (optional — useful for job inspection).
+  # Same JARs and spark-defaults.conf as master.
+  # ------------------------------------------------------------
+  spark-worker:
+    image: apache/spark:3.5.1
+    container_name: sportdata_spark_worker
+    restart: unless-stopped
+    depends_on:
+      spark-master:
+        condition: service_healthy
+    command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.worker.Worker", "spark://spark-master:7077"]
+    environment:
+      - SPARK_WORKER_CORES=2
+      - SPARK_WORKER_MEMORY=1g
+      - SPARK_WORKER_WEBUI_PORT=8081
+      - SPARK_NO_DAEMONIZE=true
+    volumes:
+      - ./spark/jars:/opt/spark/custom-jars:ro
+      - ./docker/spark/spark-defaults.conf:/opt/spark/conf/spark-defaults.conf:ro
+    ports:
+      - "8182:8081"   # Spark worker web UI
+
 # ------------------------------------------------------------
 # Named volumes
 # ------------------------------------------------------------

@@ -73,6 +73,11 @@ airflow.db
 airflow.cfg
 
 # --------------------------------------------------
+# Spark JARs — binary artifacts, re-downloadable from Maven Central
+# --------------------------------------------------
+spark/jars/
+
+# --------------------------------------------------
 # Docker volume data (if mapped to host)
 # --------------------------------------------------
 postgres_data/
