@@ -25,3 +25,26 @@ commute_validation:
 
   # Company office address used as Distance Matrix destination
   company_address: "1362 Av. des Platanes, 34970 Lattes, France"
+
+  # Mapping of HR transport mode values to Google Maps API modes and distance caps.
+  # key: exact value from "Moyen de déplacement" column (lowercase-stripped comparison)
+  # api_mode: Google Maps Distance Matrix mode (walking | bicycling | driving | transit)
+  # max_km: cap from the rule above — must match walk_run_max_km or bike_scooter_max_km
+  # sport_commute: true = eligible for prime sportive, false = not applicable
+  transport_modes:
+    - label: "Marche/running"
+      api_mode: "walking"
+      max_km: 15
+      sport_commute: true
+    - label: "Vélo/Trottinette/Autres"
+      api_mode: "bicycling"
+      max_km: 25
+      sport_commute: true
+    - label: "véhicule thermique/électrique"
+      api_mode: null
+      max_km: null
+      sport_commute: false
+    - label: "Transports en commun"
+      api_mode: null
+      max_km: null
+      sport_commute: false
