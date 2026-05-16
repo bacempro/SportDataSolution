@@ -32,6 +32,7 @@ x-airflow-common: &airflow-common
     - ./docker/postgres:/opt/airflow/sql:ro     # schema_sportdata.sql
     - ./raw_data:/opt/airflow/raw_data:ro       # Excel source files (read-only)
     - ./config:/opt/airflow/config:ro           # benefit_params.yml
+    - ./tests/great_expectations:/opt/airflow/tests/great_expectations  # GE context — read-write (Data Docs written here)
     - airflow_logs:/opt/airflow/logs
 
 services:
