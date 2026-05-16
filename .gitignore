@@ -57,6 +57,8 @@ env/
 dbt/target/
 dbt/dbt_packages/
 dbt/logs/
+# dbt connection credentials — contains PostgreSQL password, never commit
+dbt/profiles.yml
 
 # --------------------------------------------------
 # Great Expectations generated artifacts
