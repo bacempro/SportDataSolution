@@ -36,3 +36,19 @@ CREATE TABLE IF NOT EXISTS sport_declared (
     sport_declared      VARCHAR(100),   -- normalized value (NULL if not declared)
     ingested_at         TIMESTAMP       DEFAULT NOW()
 );
+
+-- Strava-like activity events table.
+-- One row per activity. No published column — Debezium reads INSERTs from the WAL.
+-- sport_type enum enforced by Great Expectations (Step 4), not at DB level.
+CREATE TABLE IF NOT EXISTS activity_events (
+    id              SERIAL          PRIMARY KEY,
+    id_salarie      INTEGER         NOT NULL
+                                    REFERENCES employees(id_salarie)
+                                    ON DELETE CASCADE,
+    date_debut      TIMESTAMP       NOT NULL,
+    sport_type      VARCHAR(100)    NOT NULL,
+    distance_m      INTEGER,                    -- nullable: not relevant for all sport types (e.g. climbing)
+    date_fin        TIMESTAMP       NOT NULL,
+    commentaire     TEXT,
+    created_at      TIMESTAMP       DEFAULT NOW()
+);
