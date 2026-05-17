@@ -1,0 +1,313 @@
+{
+  "expectations": [
+    {
+      "id": "8d3e7faf-9741-4c8b-9973-371a0f2e1572",
+      "kwargs": {
+        "column": "id"
+      },
+      "meta": {
+        "E": "E1a"
+      },
+      "severity": "critical",
+      "type": "expect_column_values_to_not_be_null"
+    },
+    {
+      "id": "518b7f8b-5585-4711-9674-e24372c28d0c",
+      "kwargs": {
+        "column": "id_salarie"
+      },
+      "meta": {
+        "E": "E1b"
+      },
+      "severity": "critical",
+      "type": "expect_column_values_to_not_be_null"
+    },
+    {
+      "id": "81e28998-3e09-4457-9cff-df771f571241",
+      "kwargs": {
+        "column": "date_debut"
+      },
+      "meta": {
+        "E": "E1c"
+      },
+      "severity": "critical",
+      "type": "expect_column_values_to_not_be_null"
+    },
+    {
+      "id": "86b1b679-bd61-4e8e-9511-a1674cf403fe",
+      "kwargs": {
+        "column": "sport_type"
+      },
+      "meta": {
+        "E": "E1d"
+      },
+      "severity": "critical",
+      "type": "expect_column_values_to_not_be_null"
+    },
+    {
+      "id": "529f4278-19e0-478c-9211-da055967d208",
+      "kwargs": {
+        "column": "date_fin"
+      },
+      "meta": {
+        "E": "E1e"
+      },
+      "severity": "critical",
+      "type": "expect_column_values_to_not_be_null"
+    },
+    {
+      "id": "855a3de9-7cc9-4b45-a955-6a01ee8c8344",
+      "kwargs": {
+        "column": "id"
+      },
+      "meta": {
+        "E": "E2"
+      },
+      "severity": "critical",
+      "type": "expect_column_values_to_be_unique"
+    },
+    {
+      "id": "6e38c721-7d96-462b-b2e5-443155e12ed1",
+      "kwargs": {
+        "column": "distance_m",
+        "min_value": 0.0
+      },
+      "meta": {
+        "E": "E3"
+      },
+      "severity": "critical",
+      "type": "expect_column_values_to_be_between"
+    },
+    {
+      "description": "date_fin must be >= date_debut",
+      "id": "7bd7b876-8660-4eed-9010-7ce9abac8bf5",
+      "kwargs": {
+        "unexpected_rows_query": "SELECT * FROM {batch} WHERE date_fin < date_debut"
+      },
+      "meta": {
+        "E": "E4"
+      },
+      "severity": "critical",
+      "type": "unexpected_rows_expectation"
+    },
+    {
+      "id": "3dab1070-0bcb-4546-b0e3-97b7eafb1ab1",
+      "kwargs": {
+        "column": "sport_type",
+        "value_set": [
+          "Natation",
+          "Randonn\u00e9e",
+          "Judo",
+          "Escalade",
+          "Rugby",
+          "Tennis De Table",
+          "Badminton",
+          "\u00c9quitation",
+          "Basketball",
+          "Triathlon",
+          "Football",
+          "Boxe",
+          "Tennis",
+          "Running",
+          "Voile"
+        ]
+      },
+      "meta": {
+        "E": "E5"
+      },
+      "severity": "critical",
+      "type": "expect_column_values_to_be_in_set"
+    },
+    {
+      "id": "c266f324-2e0c-4281-a793-d8eb368764bd",
+      "kwargs": {
+        "column": "id_salarie",
+        "value_set": [
+          28160,
+          93699,
+          43015,
+          75791,
+          29200,
+          60948,
+          60437,
+          71190,
+          43542,
+          48154,
+          97309,
+          79919,
+          30256,
+          36913,
+          67121,
+          76341,
+          92736,
+          99401,
+          22092,
+          17997,
+          46158,
+          34382,
+          33872,
+          34899,
+          45140,
+          90207,
+          29793,
+          25701,
+          76903,
+          81001,
+          33386,
+          86633,
+          34922,
+          34413,
+          78962,
+          20083,
+          43124,
+          36981,
+          84603,
+          51328,
+          88193,
+          17027,
+          48260,
+          15493,
+          50309,
+          96902,
+          59019,
+          50316,
+          17036,
+          49804,
+          30351,
+          73367,
+          51866,
+          45725,
+          79006,
+          59040,
+          56482,
+          86692,
+          45221,
+          90284,
+          46253,
+          50866,
+          53944,
+          99514,
+          20157,
+          58045,
+          90813,
+          92368,
+          12497,
+          56530,
+          20697,
+          31453,
+          46304,
+          30945,
+          50408,
+          60141,
+          89328,
+          57589,
+          42234,
+          13064,
+          84233,
+          29450,
+          49419,
+          91916,
+          50955,
+          81676,
+          29456,
+          70933,
+          92440,
+          23842,
+          76076,
+          96558,
+          69938,
+          46903,
+          56632,
+          19260,
+          19773,
+          86847,
+          66882,
+          18246,
+          50504,
+          41293,
+          71502,
+          66386,
+          43861,
+          89943,
+          62296,
+          42328,
+          27483,
+          17757,
+          54625,
+          68454,
+          28529,
+          57202,
+          55153,
+          64886,
+          34678,
+          66425,
+          21886,
+          44927,
+          19841,
+          35719,
+          35731,
+          20377,
+          22426,
+          59804,
+          41377,
+          49571,
+          86948,
+          53673,
+          82858,
+          70575,
+          32690,
+          44472,
+          74171,
+          43965,
+          27069,
+          39874,
+          60358,
+          37830,
+          56263,
+          48589,
+          42960,
+          13780,
+          86486,
+          94680,
+          36827,
+          79837,
+          77789,
+          17376,
+          76771,
+          27620,
+          18918,
+          16872,
+          42472,
+          37866,
+          71657,
+          83440,
+          70643,
+          31222,
+          18941
+        ]
+      },
+      "meta": {
+        "E": "E6"
+      },
+      "severity": "critical",
+      "type": "expect_column_values_to_be_in_set"
+    },
+    {
+      "id": "21f19b11-6e7a-41e0-92de-2b48b1a6517d",
+      "kwargs": {
+        "min_value": 1291
+      },
+      "meta": {
+        "E": "E7"
+      },
+      "severity": "critical",
+      "type": "expect_table_row_count_to_be_between"
+    }
+  ],
+  "id": "4c9d4dd7-9cb3-4cd5-ab46-d40e3641fdcb",
+  "meta": {
+    "great_expectations_version": "1.17.2"
+  },
+  "name": "activity_events_suite",
+  "notes": null
+}

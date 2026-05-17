@@ -87,15 +87,14 @@ fluent_datasources:
     assets:
       activity_events:
         type: table
-        id: a182a80f-e252-4519-a875-e635c7a1ce40
+        id: d1aee9ce-f756-4d92-be17-5465bd5429fd
         batch_metadata: {}
         batch_definitions:
           full_table:
-            id: fdd4bb04-d383-48be-9454-b475ee7110ea
+            id: 4f9d1288-8f06-42fa-bdde-07c795b8c440
             partitioner:
         table_name: activity_events
         schema_name: public
-    connection_string: 
-      postgresql+psycopg2://sportdata_user:localDBPassword@localhost:5433/sportdata
+    connection_string: "postgresql+psycopg2://${POSTGRES_USER}:${POSTGRES_PASSWORD}@${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}"
 analytics_enabled:
 data_context_id: e0230470-ecaf-4239-b030-13038a911399

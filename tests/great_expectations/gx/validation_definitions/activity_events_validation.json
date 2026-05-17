@@ -1,0 +1,22 @@
+{
+  "data": {
+    "asset": {
+      "id": "d1aee9ce-f756-4d92-be17-5465bd5429fd",
+      "name": "activity_events"
+    },
+    "batch_definition": {
+      "id": "4f9d1288-8f06-42fa-bdde-07c795b8c440",
+      "name": "full_table"
+    },
+    "datasource": {
+      "id": "a59e5499-93a8-40a6-bad0-61d3a9a49f72",
+      "name": "sportdata_postgres"
+    }
+  },
+  "id": "c65f2b54-6c1a-4652-a1c6-d17a86cfd0b6",
+  "name": "activity_events_validation",
+  "suite": {
+    "id": "4c9d4dd7-9cb3-4cd5-ab46-d40e3641fdcb",
+    "name": "activity_events_suite"
+  }
+}
