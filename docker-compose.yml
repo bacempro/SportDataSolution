@@ -294,6 +294,43 @@ services:
       KEY_CONVERTER_SCHEMAS_ENABLE:   "false"
       VALUE_CONVERTER_SCHEMAS_ENABLE: "false"
 
+  # ------------------------------------------------------------
+  # Slack Consumer — long-running Kafka consumer.
+  # Reads Debezium INSERT events from the activity_events topic,
+  # looks up employee names in PostgreSQL, and posts one Slack
+  # message per activity to the configured channel.
+  #
+  # Why not Airflow: this is an infinite poll loop, not a finite
+  # task — Airflow would hang waiting for it to complete.
+  #
+  # depends_on: postgres (employee name cache at startup) +
+  #             redpanda (broker). kafka-connect is intentionally
+  #             excluded — the consumer will idle until Debezium
+  #             starts producing events, no need to block on it.
+  #
+  # Script is mounted :ro so changes take effect on restart
+  # without a full image rebuild.
+  # ------------------------------------------------------------
+  slack-consumer:
+    build:
+      context: .
+      dockerfile: docker/slack_consumer/Dockerfile
+    container_name: sportdata_slack_consumer
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redpanda:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      # Override host values from .env with Docker-internal addresses
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      REDPANDA_BROKER: redpanda:29092
+    volumes:
+      - ./scripts/kafka/consumer_slack.py:/app/consumer_slack.py:ro
+
 # ------------------------------------------------------------
 # Named volumes
 # ------------------------------------------------------------

@@ -13,7 +13,7 @@ Stops cleanly on Ctrl+C.
 
 import json
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 import psycopg2
@@ -87,8 +87,8 @@ def format_message(row: dict, prenom: str, nom: str) -> str:
     # Duration in minutes from epoch-microsecond timestamps
     dur_min: int | None = None
     if row.get("date_debut") is not None and row.get("date_fin") is not None:
-        debut   = datetime.utcfromtimestamp(row["date_debut"] / 1_000_000)
-        fin     = datetime.utcfromtimestamp(row["date_fin"]   / 1_000_000)
+        debut   = datetime.fromtimestamp(row["date_debut"] / 1_000_000, tz=timezone.utc)
+        fin     = datetime.fromtimestamp(row["date_fin"]   / 1_000_000, tz=timezone.utc)
         dur_min = max(1, int((fin - debut).total_seconds() / 60))
 
     # Core message — two templates depending on whether distance is available
@@ -195,7 +195,7 @@ def main() -> None:
                     channel=SLACK_CHANNEL_ID,
                     text=slack_msg,
                 )
-                ts = datetime.utcnow().strftime("%H:%M:%S")
+                ts = datetime.now(timezone.utc).strftime("%H:%M:%S")
                 print(f"[{ts}] ✓ id={row.get('id')} | salarie={id_salarie} | {slack_msg}", flush=True)
 
             except SlackApiError as e:
