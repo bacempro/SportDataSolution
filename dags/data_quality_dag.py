@@ -23,7 +23,10 @@ with DAG(
     tags=["quality", "great-expectations"],
 ) as dag:
 
+    # GE runs in its own venv (see docker/airflow/Dockerfile).
+    # Calling /opt/ge-venv/bin/python directly avoids Airflow's SQLAlchemy 1.4
+    # — GE 1.17 needs SQLAlchemy 2.x, which lives only in this venv.
     run_ge_checkpoint = BashOperator(
         task_id="run_ge_checkpoint",
-        bash_command="python /opt/airflow/scripts/quality/run_ge_checkpoint.py",
+        bash_command="/opt/ge-venv/bin/python /opt/airflow/scripts/quality/run_ge_checkpoint.py",
     )

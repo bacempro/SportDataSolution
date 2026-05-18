@@ -20,7 +20,12 @@ faker             # Realistic fake data (names, dates, etc.)
 # --------------------------------------------------
 # Step 4 — Data quality
 # --------------------------------------------------
-great-expectations
+# great-expectations is intentionally NOT installed in Airflow's Python env.
+# It requires SQLAlchemy>=2.0, which conflicts with Airflow 2.9.x (SQLAlchemy<2.0).
+# GE is installed in an isolated venv at /opt/ge-venv inside the Airflow image
+# (see docker/airflow/Dockerfile). The data_quality_dag invokes that venv directly.
+# For host-side runs (init/create suite/local checkpoint), install GE in a
+# separate host venv — NOT in the same env used by other project scripts.
 
 # --------------------------------------------------
 # Step 5/6 — Kafka producer & Slack consumer
