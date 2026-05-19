@@ -1,0 +1,56 @@
+# ============================================================
+# dbt/models/staging/sources.yml
+# Step 7 — sub-step 7.6 (audit fix C4)
+#
+# Declares the PostgreSQL tables dbt READS from but does NOT manage.
+# These are populated upstream:
+#   - staging_activity ← Spark JDBC write (spark_etl.py)
+#   - employees       ← Step 2 ingestion (ingest_hr.py)
+#   - sport_declared  ← Step 2 ingestion (ingest_sport.py)
+#
+# Why declare sources at all (vs just `FROM public.staging_activity` in SQL):
+#   1. `dbt source freshness` can later check staleness automatically.
+#   2. Lineage: dbt's DAG shows where each model gets its raw data from.
+#   3. Single source-of-truth for schema/database names — change here, all
+#      models that use {{ source('sportdata', ...) }} pick it up.
+#   4. dbt tests can be attached directly to source tables (added in 7.9).
+# ============================================================
+
+version: 2
+
+sources:
+  - name: sportdata          # Logical name used in {{ source('sportdata', 'X') }}
+    database: sportdata      # Physical PostgreSQL database
+    schema: public           # The schema these tables live in
+    description: >
+      Curated landing data for Step 7 transformations.
+      staging_activity is reloaded by Spark on every ETL run;
+      employees + sport_declared are populated once per Step 2 run.
+    tables:
+      - name: staging_activity
+        description: >
+          Spark-loaded clean activity events (1 row per CDC INSERT,
+          deduplicated via Delta MERGE on id). TRUNCATEd + reloaded
+          on every ETL run.
+        columns:
+          - name: id
+            description: Activity event PK (copied from activity_events.id).
+          - name: id_salarie
+            description: Employee FK — joins to employees.id_salarie.
+          - name: etl_loaded_at
+            description: Timestamp of the Spark job that loaded this row. Powers freshness indicators.
+
+      - name: employees
+        description: >
+          HR referential — 161 rows. commute_valid + computed_distance_km
+          set in Step 2 from Google Maps API.
+        columns:
+          - name: id_salarie
+            description: Employee PK.
+
+      - name: sport_declared
+        description: >
+          Self-declared sport practice — 161 rows, one per employee.
+        columns:
+          - name: id_salarie
+            description: Employee FK — joins to employees.id_salarie.

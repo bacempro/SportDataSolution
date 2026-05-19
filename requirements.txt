@@ -45,3 +45,12 @@ slack-sdk         # Slack bot API
 # --------------------------------------------------
 python-dotenv     # Load .env variables
 pyyaml            # Read config/benefit_params.yml
+
+# --------------------------------------------------
+# Step 7 — Airflow→Spark + Airflow→dbt orchestration (D6 — DockerOperator)
+# --------------------------------------------------
+# Single provider covers both spark_etl and dbt_run/dbt_test tasks.
+# Each task launches an ephemeral container against the host Docker daemon
+# (via /var/run/docker.sock mounted in docker-compose.yml).
+# Do NOT add apache-airflow-providers-apache-spark — D6 supersedes that approach.
+apache-airflow-providers-docker

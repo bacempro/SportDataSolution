@@ -1,0 +1,65 @@
+# ============================================================
+# dbt/dbt_project.yml
+# Step 7 — sub-step 7.6
+#
+# Project manifest. Defines folder layout, default materializations per folder,
+# default vars (overridden at runtime by the Airflow DAG from benefit_params.yml).
+#
+# Project name `sport_data_solution` MUST match the top-level key under
+# `models:` below, and the `profile:` key MUST match the top-level key in
+# profiles.yml. Mismatches yield confusing "profile not found" errors.
+# ============================================================
+
+name: 'sport_data_solution'
+version: '1.0.0'
+config-version: 2
+
+# Profile lookup key in profiles.yml.
+profile: 'sport_data_solution'
+
+# Folder layout — these are dbt's defaults but spelled out for clarity.
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+# ------------------------------------------------------------
+# Default vars
+# ------------------------------------------------------------
+# These are the project-level defaults. The Airflow DAG (7.10) reads
+# config/benefit_params.yml at runtime and passes the canonical values via
+# `dbt run --vars '...'` — runtime IS the source of truth (audit fix L2).
+# Defaults here exist only so `dbt run` works in isolation (e.g. local debug).
+vars:
+  prime_sportive_rate: 0.05
+  activity_threshold: 15
+  wellness_days_awarded: 5
+
+# ------------------------------------------------------------
+# Per-folder materialization + schema
+# ------------------------------------------------------------
+# Note: dbt-postgres normally concatenates `target.schema` (from profile) with
+# the model's `+schema:`. We override that behaviour with a custom
+# generate_schema_name macro (macros/generate_schema_name.sql) so the schema
+# name is exactly what's set here — `staging` and `marts`, not `public_staging`
+# / `public_marts`.
+#
+# Views vs tables:
+#   - staging: view  → no storage; recomputed on every downstream read.
+#                      Cheap and always fresh — fine for a light renaming layer.
+#   - marts:   table → physical table; Power BI reads it directly.
+#                      Recomputed only when `dbt run` executes.
+models:
+  sport_data_solution:
+    staging:
+      +schema: staging
+      +materialized: view
+    marts:
+      +schema: marts
+      +materialized: table

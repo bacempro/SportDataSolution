@@ -23,6 +23,8 @@ config/debezium/*.json
 delta_lake/
 *.parquet
 _delta_log/
+# Step 7 — explicit bronze-layer path (already matched by delta_lake/ above; kept for clarity)
+data/delta_lake/
 
 # --------------------------------------------------
 # Python artifacts

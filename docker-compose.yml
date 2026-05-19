@@ -34,6 +34,7 @@ x-airflow-common: &airflow-common
     - ./config:/opt/airflow/config:ro           # benefit_params.yml
     - ./tests/great_expectations:/opt/airflow/tests/great_expectations  # GE context — read-write (Data Docs written here)
     - airflow_logs:/opt/airflow/logs
+    - /var/run/docker.sock:/var/run/docker.sock                         # DockerOperator (D6) — host docker daemon access. POC trade-off: gives Airflow root-equiv on host. Document before Step 10.
 
 services:
 
@@ -148,7 +149,10 @@ services:
   # you add or update a JAR.
   # ------------------------------------------------------------
   spark-master:
-    image: apache/spark:3.5.1
+    build:
+      context: .
+      dockerfile: docker/spark/Dockerfile
+    image: sportdata-spark:3.5.1
     container_name: sportdata_spark_master
     restart: unless-stopped
     command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.master.Master"]
@@ -160,6 +164,8 @@ services:
     volumes:
       - ./spark/jars:/opt/spark/custom-jars:ro
       - ./docker/spark/spark-defaults.conf:/opt/spark/conf/spark-defaults.conf:ro
+      - ./scripts:/opt/spark/scripts:ro              # Step 7 (C1 fix) — spark-submit application path
+      - ./data/delta_lake:/opt/spark/delta           # Step 7 (D3) — Delta Lake bronze, persisted on host
     ports:
       - "8181:8080"   # Spark master web UI
       - "7077:7077"   # Cluster / spark-submit port
@@ -178,7 +184,10 @@ services:
   # Same JARs and spark-defaults.conf as master.
   # ------------------------------------------------------------
   spark-worker:
-    image: apache/spark:3.5.1
+    build:
+      context: .
+      dockerfile: docker/spark/Dockerfile
+    image: sportdata-spark:3.5.1
     container_name: sportdata_spark_worker
     restart: unless-stopped
     depends_on:
@@ -193,6 +202,8 @@ services:
     volumes:
       - ./spark/jars:/opt/spark/custom-jars:ro
       - ./docker/spark/spark-defaults.conf:/opt/spark/conf/spark-defaults.conf:ro
+      - ./scripts:/opt/spark/scripts:ro              # Step 7 (C1 fix) — workers execute tasks; need script visibility too
+      - ./data/delta_lake:/opt/spark/delta           # Step 7 (D3) — Delta Lake bronze
     ports:
       - "8182:8081"   # Spark worker web UI
 
@@ -338,3 +349,16 @@ volumes:
   postgres_data:
   redpanda_data:
   airflow_logs:
+
+# ------------------------------------------------------------
+# Networks
+# Rename the default project network to a stable, predictable name.
+# DockerOperator-launched ephemeral containers (Spark, dbt) attach via
+# network_mode="sportdata_net" so they can resolve service names
+# (postgres, redpanda, spark-master) over DNS.
+# All services in this file auto-attach (Compose default behaviour).
+# ------------------------------------------------------------
+networks:
+  default:
+    name: sportdata_net
+    driver: bridge

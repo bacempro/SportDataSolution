@@ -7,6 +7,31 @@
 
 FROM apache/airflow:2.9.3
 
+# ------------------------------------------------------------
+# Docker CLI for DockerOperator (D6 — Step 7 audit H1/H2)
+# Required so Airflow tasks can launch ephemeral Spark/dbt containers
+# via /var/run/docker.sock (mounted in docker-compose.yml).
+#
+# We install ONLY the CLI (docker.io provides /usr/bin/docker), not the
+# daemon. The CLI talks to the host's Docker daemon through the mounted
+# socket — pattern is "Docker-out-of-Docker" (DooD), not nested Docker.
+#
+# Security: mounting the host socket gives this container root-equivalent
+# access on the host. Acceptable for local POC — flagged for README before
+# Step 10 (public repo audit).
+# ------------------------------------------------------------
+USER root
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ca-certificates curl gnupg \
+ && install -m 0755 -d /etc/apt/keyrings \
+ && curl -fsSL https://download.docker.com/linux/debian/gpg | gpg --dearmor -o /etc/apt/keyrings/docker.gpg \
+ && chmod a+r /etc/apt/keyrings/docker.gpg \
+ && echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/debian $(. /etc/os-release && echo "$VERSION_CODENAME") stable" > /etc/apt/sources.list.d/docker.list \
+ && apt-get update \
+ && apt-get install -y --no-install-recommends docker-ce-cli \
+ && rm -rf /var/lib/apt/lists/*
+USER airflow
+
 # Copy the project requirements into the image
 # The airflow user has pip access in the official image — no sudo needed
 COPY requirements.txt /opt/airflow/requirements.txt
