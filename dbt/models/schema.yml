@@ -1,0 +1,186 @@
+# ============================================================
+# dbt/models/schema.yml
+# Step 7 — sub-step 7.9
+#
+# Analytical-layer quality gate.  These tests run as the last
+# task in the Airflow DAG (dbt test) — if any fail, the pipeline
+# flags a data quality issue at the transformation layer.
+#
+# Complements the GE raw-layer gate (Step 4) which validates
+# activity_events BEFORE Spark ingests them.
+#
+# Test types used:
+#   - not_null     : column must never be NULL
+#   - unique       : column must have no duplicates
+#   - relationships: referential integrity (replaces FK constraints
+#                    that Spark's TRUNCATE+INSERT would break)
+#
+# Numeric range checks (prime_amount >= 0, etc.) are implemented
+# as singular tests in dbt/tests/ because dbt has no built-in
+# range test without extra packages.
+# ============================================================
+
+version: 2
+
+models:
+
+  # ──────────────────────────────────────────────────────────
+  # STAGING
+  # ──────────────────────────────────────────────────────────
+
+  - name: stg_activity
+    description: >
+      Light renaming/typing view over staging_activity.
+      One row per activity event.
+    columns:
+      - name: activity_id
+        description: Activity PK (from activity_events.id).
+        tests:
+          - not_null
+          - unique
+
+      - name: employee_id
+        description: Employee FK — must exist in employees.
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: source('sportdata', 'employees')
+                field: id_salarie
+
+      - name: sport_type
+        tests:
+          - not_null
+
+      - name: started_at
+        tests:
+          - not_null
+
+      - name: ended_at
+        tests:
+          - not_null
+
+  # ──────────────────────────────────────────────────────────
+  # MARTS
+  # ──────────────────────────────────────────────────────────
+
+  - name: eligibility
+    description: >
+      One row per employee with YTD activity count and two
+      eligibility flags (prime sportive + wellness days).
+    columns:
+      - name: id_salarie
+        description: Employee PK — one row per employee.
+        tests:
+          - not_null
+          - unique
+
+      - name: eligible_prime_sportive
+        tests:
+          - not_null
+
+      - name: eligible_wellness_days
+        tests:
+          - not_null
+
+      - name: activity_count_ytd
+        tests:
+          - not_null
+
+  - name: financial_impact
+    description: >
+      One row per employee with computed prime amount and
+      wellness days awarded.
+    columns:
+      - name: id_salarie
+        tests:
+          - not_null
+          - unique
+
+      - name: prime_amount
+        description: >
+          salaire_brut * prime_sportive_rate if eligible, else 0.
+          Range check (>= 0) in singular test.
+        tests:
+          - not_null
+
+      - name: wellness_days_awarded
+        description: >
+          wellness_days_awarded var if eligible, else 0.
+          Range check (>= 0) in singular test.
+        tests:
+          - not_null
+
+  - name: kpi_company
+    description: >
+      Single-row company-wide scalar KPIs.
+    columns:
+      - name: total_employees
+        tests:
+          - not_null
+
+      - name: total_prime_cost
+        tests:
+          - not_null
+
+      - name: count_eligible_prime
+        tests:
+          - not_null
+
+      - name: count_eligible_wellness
+        tests:
+          - not_null
+
+  - name: kpi_by_bu
+    description: >
+      Per-BU rollup of eligibility and financial impact.
+    columns:
+      - name: bu
+        tests:
+          - not_null
+          - unique
+
+      - name: employee_count
+        tests:
+          - not_null
+
+      - name: total_prime_cost
+        tests:
+          - not_null
+
+  - name: kpi_by_sport
+    description: >
+      Sport-type distribution of YTD activities.
+    columns:
+      - name: sport_type
+        tests:
+          - not_null
+          - unique
+
+      - name: activity_count
+        tests:
+          - not_null
+
+      - name: athlete_count
+        tests:
+          - not_null
+
+  - name: kpi_commute_anomalies
+    description: >
+      Commute validation state breakdown (single row).
+    columns:
+      - name: total_employees
+        tests:
+          - not_null
+
+      - name: commute_valid_count
+        tests:
+          - not_null
+
+      - name: commute_anomaly_count
+        tests:
+          - not_null
+
+      - name: commute_not_applicable
+        tests:
+          - not_null

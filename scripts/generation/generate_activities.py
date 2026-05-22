@@ -217,19 +217,26 @@ SPORT_CONFIG: dict[str, dict] = {
 # ---------------------------------------------------------------------------
 # Frequency profiles — probability of generating 1 activity in a given week.
 # Each week is an independent Bernoulli trial: activity happens with prob p.
-# Probabilities tuned via simulation (50k runs, seed=42, 52-week window):
-#   low    p=0.23 → ~80% of employees below 15 activities/year
-#   medium p=0.26 → ~63% of employees below 15 activities/year
-#   high   p=0.28 → ~50% of employees below 15 activities/year
-# Weights: 25% low / 50% medium / 25% high.
+#
+# Calibrated for YTD eligibility (wellness_days threshold = 15 activities).
+# The eligibility model counts activities from Jan 1 of the current year,
+# so with ~21 weeks of YTD data (Jan–May), probabilities must be high
+# enough for active employees to realistically reach 15 activities.
+#
+# Expected YTD activities (~21 weeks):
+#   low    p=0.30 → ~6.3   → almost none hit 15
+#   medium p=0.55 → ~11.6  → a few hit 15 through variance
+#   high   p=0.80 → ~16.8  → most hit 15
+# Weights: 25% low / 40% medium / 35% high.
+# Result: ~35–45% of sport-declaring employees qualify for wellness days.
 # ---------------------------------------------------------------------------
 PROFILES = {
-    "low":    0.23,
-    "medium": 0.26,
-    "high":   0.28,
+    "low":    0.30,
+    "medium": 0.55,
+    "high":   0.80,
 }
 PROFILE_NAMES   = ["low", "medium", "high"]
-PROFILE_WEIGHTS = [0.25, 0.50, 0.25]
+PROFILE_WEIGHTS = [0.25, 0.40, 0.35]
 
 COMMENT_NULL_RATE = 0.80   # 80% of activities have no comment
 
