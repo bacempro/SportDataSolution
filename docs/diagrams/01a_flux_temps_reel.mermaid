@@ -1,0 +1,18 @@
+---
+title: Flux temps reel — notification Slack
+---
+flowchart LR
+    A["Nouvelle activite<br/>INSERT dans activity_events<br/>(generation ou demo live)"]
+    B["Debezium<br/>capture le changement (CDC)"]
+    C["Redpanda<br/>topic activity_events"]
+    D["Slack consumer<br/>(service Python)"]
+    E(["Message poste<br/>dans le channel Slack"])
+
+    A --> B --> C --> D --> E
+
+    classDef src fill:#E3F2FD,stroke:#1565C0,color:#0D47A1;
+    classDef proc fill:#E8F5E9,stroke:#2E7D32,color:#1B5E20;
+    classDef out fill:#F3E5F5,stroke:#6A1B9A,color:#4A148C;
+    class A src;
+    class B,C,D proc;
+    class E out;

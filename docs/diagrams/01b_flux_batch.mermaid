@@ -1,0 +1,26 @@
+---
+title: Flux batch — calcul des avantages
+---
+flowchart LR
+    A["Declenchement du DAG<br/>(Airflow)"]
+    B{"Great Expectations<br/>controle qualite"}
+    C["Spark ETL<br/>Kafka to Delta Lake to staging"]
+    D["dbt run<br/>eligibilite · impact financier · KPIs"]
+    E["dbt test<br/>validation des marts"]
+    F(["Power BI<br/>dashboard a jour"])
+    X(["Pipeline arrete<br/>aucune donnee polluee"])
+
+    A --> B
+    B -->|OK| C --> D --> E --> F
+    B -->|Echec| X
+
+    classDef src fill:#E3F2FD,stroke:#1565C0,color:#0D47A1;
+    classDef proc fill:#E8F5E9,stroke:#2E7D32,color:#1B5E20;
+    classDef gate fill:#FFF3E0,stroke:#E65100,color:#E65100;
+    classDef out fill:#F3E5F5,stroke:#6A1B9A,color:#4A148C;
+    classDef stop fill:#FFEBEE,stroke:#C62828,color:#B71C1C;
+    class A src;
+    class C,D,E proc;
+    class B gate;
+    class F out;
+    class X stop;

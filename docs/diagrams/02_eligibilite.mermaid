@@ -1,0 +1,40 @@
+flowchart TB
+    EMP(["Salarie"])
+
+    EMP --> P{"PRIME SPORTIVE"}
+    EMP --> W{"JOURNEES BIEN-ETRE"}
+
+    subgraph PRIME["Prime sportive — 5% du salaire annuel brut"]
+        direction TB
+        P --> P1{"Trajet domicile to bureau<br/>en mode sportif<br/>la majorite du temps ?"}
+        P1 -->|Non| PKO["Non eligible"]
+        P1 -->|Oui| P2{"Distance coherente<br/>avec le mode declare ?<br/>(marche/course &le; 15 km<br/>velo/trott./autre &le; 25 km)"}
+        P2 -->|Anomalie| PFLAG["Eligible<br/>+ anomalie signalee"]
+        P2 -->|Oui| POK["Eligible<br/>prime = 5% x salaire"]
+    end
+
+    subgraph WELL["Journees bien-etre — 5 jours / an"]
+        direction TB
+        W --> W1{"&ge; 15 activites<br/>physiques / an ?"}
+        W1 -->|Non| WKO["Non eligible"]
+        W1 -->|Oui| WOK["Eligible<br/>5 jours bien-etre"]
+    end
+
+    POK --> FIN["Impact financier<br/>total entreprise"]
+    PFLAG --> FIN
+    WOK --> FIN
+
+    NOTE["Tous les seuils et taux<br/>sont config-driven<br/>(benefit_params.yml)"]
+
+    classDef start fill:#E3F2FD,stroke:#1565C0,color:#0D47A1;
+    classDef dec fill:#FFF3E0,stroke:#E65100,color:#E65100;
+    classDef ok fill:#E8F5E9,stroke:#2E7D32,color:#1B5E20;
+    classDef ko fill:#FFEBEE,stroke:#C62828,color:#B71C1C;
+    classDef flag fill:#FFFDE7,stroke:#F9A825,color:#F57F17;
+    classDef fin fill:#F3E5F5,stroke:#6A1B9A,color:#4A148C;
+    class EMP start;
+    class P,W,P1,P2,W1 dec;
+    class POK,WOK ok;
+    class PKO,WKO ko;
+    class PFLAG flag;
+    class FIN,NOTE fin;

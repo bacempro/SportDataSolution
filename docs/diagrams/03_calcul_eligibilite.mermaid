@@ -1,0 +1,28 @@
+---
+title: Calcul d'eligibilite aux avantages
+---
+flowchart LR
+    EMP["Salarie<br/>(donnees RH + activites)"]
+
+    EMP --> P{"Trajet domicile to bureau<br/>en mode sportif<br/>la majorite du temps ?"}
+    EMP --> W{"&ge; 15 activites<br/>physiques / an ?"}
+
+    P -->|Oui| POK(["Prime sportive<br/>5% du salaire annuel brut"])
+    P -->|Non| PKO["Non eligible"]
+
+    W -->|Oui| WOK(["5 journees<br/>bien-etre / an"])
+    W -->|Non| WKO["Non eligible"]
+
+    POK --> FIN(["Impact financier<br/>total entreprise"])
+    WOK --> FIN
+
+    classDef src fill:#E3F2FD,stroke:#1565C0,color:#0D47A1;
+    classDef gate fill:#FFF3E0,stroke:#E65100,color:#E65100;
+    classDef ok fill:#E8F5E9,stroke:#2E7D32,color:#1B5E20;
+    classDef ko fill:#FFEBEE,stroke:#C62828,color:#B71C1C;
+    classDef out fill:#F3E5F5,stroke:#6A1B9A,color:#4A148C;
+    class EMP src;
+    class P,W gate;
+    class POK,WOK ok;
+    class PKO,WKO ko;
+    class FIN out;
